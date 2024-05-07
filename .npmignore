@@ -1,0 +1,17 @@
+# https://docs.npmjs.com/misc/developers#keeping-files-out-of-your-package
+
+#tests
+test
+coverage
+
+#build tools
+.travis.yml
+.jenkins.yml
+.codeclimate.yml
+
+# Cache directories
+tsconfig.build.tsbuildinfo
+
+#editor settings
+.idea
+.editorconfig
