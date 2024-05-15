@@ -50,23 +50,23 @@ export class ElasticSearchRepository<T extends { id: number | string }, S extend
         throw new Error("Method not implemented.");
     }
 
-    public async create(entity: T): Promise<{ created: boolean; entity: T }> {
+    public async create(entity: T, context?: object): Promise<{ created: boolean; entity: T }> {
         return this._client
             .index({
                 id: entity.id.toString(),
                 index: this._index,
-                body: this._mapper.toJSON(entity),
+                body: this._mapper.toJSON(entity, context),
             })
             .then((response) => ({ created: response.statusCode === 201, entity: entity }));
     }
 
-    public async update(entity: T): Promise<{ updated: boolean; entity: T }> {
+    public async update(entity: T, context?: object): Promise<{ updated: boolean; entity: T }> {
         return this._client
             .update({
                 id: entity.id.toString(),
                 index: this._index,
                 body: {
-                    doc: this._mapper.toJSON(entity),
+                    doc: this._mapper.toJSON(entity, context),
                 },
             })
             .then((response) => ({ updated: response.statusCode === 200, entity: entity }));
