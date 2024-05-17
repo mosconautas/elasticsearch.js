@@ -1,2 +1,3 @@
-export * from "./elasticsearch-client";
-export * from "./elasticsearch-repository";
+export * from "./elasticsearch.client";
+export * from "./elasticsearch.mapper";
+export * from "./elasticsearch.repository";

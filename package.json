@@ -31,8 +31,8 @@
     "dependencies": {
         "@elastic/elasticsearch": "^7.17.13",
         "@mosconautas/coercion": "^0.0.1-alpha.0",
-        "@mosconautas/data": "^0.0.1-alpha.1",
-        "@mosconautas/datatabase": "^0.0.1-alpha.1",
+        "@mosconautas/data": "^0.0.1-alpha.2",
+        "@mosconautas/database": "^0.0.1-alpha.1",
         "@mosconautas/test": "^0.0.1-alpha.1",
         "@mosconautas/types": "^0.0.1-alpha.1"
     }

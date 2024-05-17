@@ -1,29 +1,37 @@
 import type { Client } from "@elastic/elasticsearch";
-import type { IMapper } from "@mosconautas/data";
-import type {
-    Filter,
-    FilterMany,
-    FilterPage,
-    IReadRepository,
-    IWriteRepository,
-    Page,
-    Where,
+import {
+    RepositoryBase,
+    type Filter,
+    type FilterMany,
+    type FilterPage,
+    type IReadRepository,
+    type IWriteRepository,
+    type Page,
+    type Where,
 } from "@mosconautas/database";
+import { ElasticSearchMapper } from "./elasticsearch.mapper";
 
 export class ElasticSearchRepository<T extends { id: number | string }, S extends object>
+    extends RepositoryBase<T>
     implements IWriteRepository<T>, IReadRepository<T>
 {
     constructor(
+        protected readonly _mapper: ElasticSearchMapper<T, S>,
         protected readonly _index: string,
-        protected readonly _client: Client,
-        protected readonly _mapper: IMapper<T, S>
-    ) {}
+        protected readonly _client: Client
+    ) {
+        super(_mapper);
+
+        if (!(_mapper instanceof ElasticSearchMapper)) {
+            throw new Error("Mapper must be an instance of ElasticSearchMapper");
+        }
+    }
 
     public async find(filter?: FilterMany<T> | undefined): Promise<T[]> {
         throw new Error("Method not implemented.");
     }
 
-    public async findOne(filter: Filter<T> & { where: Where<keyof T> }): Promise<T | null> {
+    public async findOne(filter: Filter<T> & { where: Where<T> }): Promise<T | null> {
         throw new Error("Method not implemented.");
     }
 
@@ -41,7 +49,7 @@ export class ElasticSearchRepository<T extends { id: number | string }, S extend
             })
             .then((response) => {
                 console.log(response.body.docs);
-                return Promise.all(response.body.docs.map((doc: any) => this._mapper.toEntity(doc._source)));
+                return Promise.all(response.body.docs.map((doc: any) => this._toEntity(doc._source)));
             })
             .then((entities) => (Array.isArray(ids) ? entities : entities[0] ?? null));
     }
@@ -50,14 +58,14 @@ export class ElasticSearchRepository<T extends { id: number | string }, S extend
         throw new Error("Method not implemented.");
     }
 
-    public async create(entity: T, context?: object): Promise<{ created: boolean; entity: T }> {
+    public async insert(entity: T, context?: object): Promise<{ inserted: boolean; entity: T }> {
         return this._client
             .index({
                 id: entity.id.toString(),
                 index: this._index,
-                body: this._mapper.toJSON(entity, context),
+                body: this._toJSON(entity, Object.assign({ isCreate: true }, context)),
             })
-            .then((response) => ({ created: response.statusCode === 201, entity: entity }));
+            .then((response) => ({ inserted: response.statusCode === 201, entity: entity }));
     }
 
     public async update(entity: T, context?: object): Promise<{ updated: boolean; entity: T }> {
@@ -66,10 +74,14 @@ export class ElasticSearchRepository<T extends { id: number | string }, S extend
                 id: entity.id.toString(),
                 index: this._index,
                 body: {
-                    doc: this._mapper.toJSON(entity, context),
+                    doc: this._toJSON(entity, context),
                 },
             })
             .then((response) => ({ updated: response.statusCode === 200, entity: entity }));
+    }
+
+    public save(entity: T, context?: any): Promise<{ saved: boolean; entity: T }> {
+        throw new Error("Method not implemented.");
     }
 
     public async delete(entity: T): Promise<{ deleted: boolean; entity: T }> {
